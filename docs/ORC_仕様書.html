@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OneRise Core (ORC) システム仕様書 v1.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0D0E11;
+      --bg-card:    #14151A;
+      --bg-hover:   #1C1D24;
+      --border:     rgba(255,255,255,0.07);
+      --border-mid: rgba(255,255,255,0.12);
+      --text-pri:   #EDEDEF;
+      --text-sec:   #8A8F98;
+      --text-mute:  #4B5563;
+      --accent:     #5E6AD2;
+      --accent-lit: #818CF8;
+      --green:      #22C55E;
+      --orange:     #F97316;
+      --yellow:     #EAB308;
+      --red:        #EF4444;
+      --amber:      #F59E0B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text-pri);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    /* ─── Layout ─── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ─── Sidebar ToC ─── */
+    .toc {
+      width: 260px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 32px 0;
+      border-right: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .toc-logo {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .toc-logo .product { font-size: 13px; font-weight: 700; color: var(--accent-lit); letter-spacing: .05em; }
+    .toc-logo .sub { font-size: 11px; color: var(--text-mute); margin-top: 2px; }
+    .toc-section { padding: 0 20px; margin-bottom: 8px; }
+    .toc-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px;
+    }
+    .toc a {
+      display: block; padding: 5px 10px; border-radius: 6px;
+      color: var(--text-sec); font-size: 12.5px; text-decoration: none;
+      transition: all .15s;
+    }
+    .toc a:hover { background: var(--bg-hover); color: var(--text-pri); }
+
+    /* ─── Main Content ─── */
+    .main { flex: 1; padding: 56px 64px; max-width: 960px; }
+
+    /* ─── Cover ─── */
+    .cover {
+      padding: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(94,106,210,.18), rgba(129,140,248,.08));
+      border: 1px solid rgba(94,106,210,.3);
+      margin-bottom: 56px;
+    }
+    .cover .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(94,106,210,.15); border: 1px solid rgba(94,106,210,.3);
+      color: var(--accent-lit); font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 100px; margin-bottom: 20px;
+      letter-spacing: .05em;
+    }
+    .cover h1 { font-size: 32px; font-weight: 700; color: var(--text-pri); line-height: 1.25; margin-bottom: 12px; }
+    .cover .tagline { font-size: 15px; color: var(--text-sec); margin-bottom: 28px; }
+    .cover .meta-grid { display: flex; gap: 32px; flex-wrap: wrap; }
+    .cover .meta-item { display: flex; flex-direction: column; gap: 3px; }
+    .cover .meta-label { font-size: 10px; color: var(--text-mute); letter-spacing: .08em; text-transform: uppercase; }
+    .cover .meta-value { font-size: 13px; font-weight: 600; color: var(--text-pri); }
+
+    /* ─── Section ─── */
+    .section { margin-bottom: 56px; scroll-margin-top: 24px; }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 16px; margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: rgba(94,106,210,.15); color: var(--accent-lit);
+      border: 1px solid rgba(94,106,210,.2);
+    }
+    h2 { font-size: 19px; font-weight: 700; color: var(--text-pri); }
+    h3 { font-size: 14px; font-weight: 600; color: var(--text-pri); margin: 28px 0 12px; }
+    h4 { font-size: 13px; font-weight: 600; color: var(--text-sec); margin: 20px 0 8px; letter-spacing: .03em; }
+
+    p { color: var(--text-sec); margin-bottom: 12px; font-size: 13.5px; }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 16px;
+    }
+    .card-grid { display: grid; gap: 12px; }
+    .card-grid.cols2 { grid-template-columns: 1fr 1fr; }
+    .card-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 20px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--text-mute); margin-bottom: 4px; }
+    .stat-card .value { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+    /* ─── Tables ─── */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: rgba(255,255,255,.04); }
+    thead th {
+      padding: 10px 14px; text-align: left;
+      font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--text-mute); border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,.025); }
+    tbody td { padding: 10px 14px; color: var(--text-sec); vertical-align: top; }
+    tbody td strong { color: var(--text-pri); font-weight: 500; }
+
+    /* ─── Code Blocks ─── */
+    pre {
+      background: #0A0A0F; border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 24px; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      color: #C9D1D9; line-height: 1.65; margin-bottom: 16px;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(129,140,248,.12); color: var(--accent-lit);
+      padding: 2px 6px; border-radius: 4px; font-size: 12px;
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+    /* ─── Badges / Tags ─── */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+    .badge-green  { background: rgba(34,197,94,.12);  color: var(--green);  border: 1px solid rgba(34,197,94,.25); }
+    .badge-blue   { background: rgba(129,140,248,.12); color: var(--accent-lit); border: 1px solid rgba(129,140,248,.25); }
+    .badge-yellow { background: rgba(234,179,8,.12);  color: var(--yellow); border: 1px solid rgba(234,179,8,.25); }
+    .badge-red    { background: rgba(239,68,68,.12);  color: var(--red);    border: 1px solid rgba(239,68,68,.25); }
+    .badge-amber  { background: rgba(245,158,11,.12); color: var(--amber);  border: 1px solid rgba(245,158,11,.25); }
+    .badge-gray   { background: rgba(255,255,255,.06); color: var(--text-sec); border: 1px solid var(--border); }
+
+    /* ─── Callout ─── */
+    .callout {
+      display: flex; gap: 12px; padding: 14px 18px;
+      border-radius: 10px; margin-bottom: 16px; font-size: 13px;
+    }
+    .callout-warn  { background: rgba(234,179,8,.08);  border: 1px solid rgba(234,179,8,.2);  color: #D4B96A; }
+    .callout-info  { background: rgba(94,106,210,.08); border: 1px solid rgba(94,106,210,.2); color: #8FA0D4; }
+    .callout-tip   { background: rgba(34,197,94,.08);  border: 1px solid rgba(34,197,94,.2);  color: #6AB88A; }
+    .callout-icon  { font-size: 15px; flex-shrink: 0; }
+
+    /* ─── Axis Cards ─── */
+    .axis-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .axis-card {
+      border-radius: 12px; padding: 16px; border: 1px solid;
+    }
+    .axis-card .axis-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .axis-card .axis-name { font-size: 15px; font-weight: 700; color: var(--text-pri); margin-bottom: 4px; }
+    .axis-card .axis-sub { font-size: 11px; }
+    .axis-past     { background: rgba(129,140,248,.08); border-color: rgba(129,140,248,.25); }
+    .axis-past     .axis-label { color: var(--accent-lit); }
+    .axis-past     .axis-sub   { color: rgba(129,140,248,.7); }
+    .axis-present  { background: rgba(34,197,94,.08);  border-color: rgba(34,197,94,.25); }
+    .axis-present  .axis-label { color: var(--green); }
+    .axis-present  .axis-sub   { color: rgba(34,197,94,.7); }
+    .axis-future   { background: rgba(249,115,22,.08); border-color: rgba(249,115,22,.25); }
+    .axis-future   .axis-label { color: var(--orange); }
+    .axis-future   .axis-sub   { color: rgba(249,115,22,.7); }
+    .axis-financial { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.25); }
+    .axis-financial .axis-label { color: var(--amber); }
+    .axis-financial .axis-sub   { color: rgba(245,158,11,.7); }
+
+    /* ─── Endpoint rows ─── */
+    .method { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; width: 52px; text-align: center; }
+    .method-get    { background: rgba(34,197,94,.15);  color: var(--green); }
+    .method-post   { background: rgba(94,106,210,.15); color: var(--accent-lit); }
+    .method-patch  { background: rgba(234,179,8,.15);  color: var(--yellow); }
+    .method-delete { background: rgba(239,68,68,.15);  color: var(--red); }
+
+    /* ─── Phase table ─── */
+    .phase-bar {
+      height: 4px; border-radius: 2px; margin-top: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-lit));
+    }
+
+    /* ─── Divider ─── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+
+    /* ─── Footer ─── */
+    .footer {
+      margin-top: 80px; padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-mute); font-size: 12px;
+      display: flex; justify-content: space-between;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ════════════ Sidebar ToC ════════════ -->
+  <nav class="toc">
+    <div class="toc-logo">
+      <div class="product">ORC</div>
+      <div class="sub">OneRise Core — システム仕様書 v1.1</div>
+    </div>
+    <div class="toc-section">
+      <div class="toc-section-label">概要</div>
+      <a href="#overview">1. プロジェクト概要</a>
+      <a href="#scope">2. 開発スコープ</a>
+      <a href="#arch">3. システム構成</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-section-label">機能仕様</div>
+      <a href="#athletes">4. アスリート管理</a>
+      <a href="#sessions">5. セッション管理</a>
+      <a href="#survey">6. 4軸アンケート分析</a>
+      <a href="#matching">7. スポンサーマッチング</a>
+      <a href="#dashboard">8. ダッシュボード</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-section-label">DB・API</div>
+      <a href="#db">9. DBスキーマ</a>
+      <a href="#api">10. APIエンドポイント一覧</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-section-label">評価ロジック</div>
+      <a href="#form">11. フォーム設問定義</a>
+      <a href="#calc">12. スコア計算式</a>
+      <a href="#grade">13. グレード判定基準</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-section-label">開発・運用</div>
+      <a href="#env">14. 環境構築</a>
+      <a href="#dir">15. ディレクトリ構成</a>
+      <a href="#cost">16. 見積もり</a>
+      <a href="#handoff">17. 引き継ぎ要件</a>
+    </div>
+  </nav>
+
+  <!-- ════════════ Main Content ════════════ -->
+  <main class="main">
+
+    <!-- Cover -->
+    <div class="cover">
+      <div class="badge">● LIVE DOCUMENT</div>
+      <h1>OneRise Core<br>システム仕様書</h1>
+      <p class="tagline">アスリートセカンドキャリア支援プラットフォーム — 設計・実装・委託のための完全仕様</p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">バージョン</span>
+          <span class="meta-value">v1.1</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">更新日</span>
+          <span class="meta-value">2026年3月21日</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">ステータス</span>
+          <span class="meta-value">開発中（4軸稼働）</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">想定予算</span>
+          <span class="meta-value">¥500,000〜</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ─── 1. プロジェクト概要 ─── -->
+    <section class="section" id="overview">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>プロジェクト概要</h2>
+      </div>
+
+      <p>現役アスリートのセカンドキャリア移行を支援するコンサルティング業務の管理システムです。Googleフォームのアンケート回答を自動集計・4軸分析し、コンサルタントが15回のセッションを通じてアスリートを支援するための情報基盤を提供します。</p>
+
+      <div class="card-grid cols2" style="margin-top:20px">
+        <div class="card">
+          <h4>解決する課題</h4>
+          <ul style="color: var(--text-sec); font-size:13px; padding-left:16px; line-height:2">
+            <li>アスリート情報がExcel・紙で管理されており共有が困難</li>
+            <li>アンケート集計に多大な時間がかかる</li>
+            <li>セッション進捗の可視化ができていない</li>
+            <li>各選手の準備状況を客観的に数値化できていない</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>ターゲットユーザー</h4>
+          <ul style="color: var(--text-sec); font-size:13px; padding-left:16px; line-height:2">
+            <li><strong>コンサルタント（管理者）</strong>：OneRise社スタッフ</li>
+            <li><strong>アスリート</strong>：Googleフォームに回答するのみ（システムログイン不要）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ─── 2. 開発スコープ ─── -->
+    <section class="section" id="scope">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <h2>開発スコープ</h2>
+      </div>
+
+      <h3>✅ 現在実装済み（稼働中）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>機能カテゴリ</th><th>機能名</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td>アスリート管理</td><td>一覧・登録・編集・削除（CRUD）</td><td><span class="badge badge-green">稼働</span></td></tr>
+            <tr><td>セッション管理</td><td>15回セッション進捗トラッキング・スコア記録</td><td><span class="badge badge-green">稼働</span></td></tr>
+            <tr><td>4軸アンケート分析</td><td>過去・現在・未来・金融リテラシーの評価</td><td><span class="badge badge-green">稼働</span></td></tr>
+            <tr><td>スポンサーマッチング</td><td>マッチングエンジン・結果管理</td><td><span class="badge badge-yellow">一部モック</span></td></tr>
+            <tr><td>個人ダッシュボード</td><td>氏名検索 → 4軸診断 + セッション進捗</td><td><span class="badge badge-green">稼働</span></td></tr>
+            <tr><td>総合得点</td><td>0〜100点スコア算出・表示</td><td><span class="badge badge-green">稼働</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>❌ 未実装（将来対応）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>機能名</th><th>優先度</th><th>工数目安</th></tr></thead>
+          <tbody>
+            <tr><td>ダッシュボードを実APIデータに切り替え（現在はモック）</td><td><span class="badge badge-red">高</span></td><td>20h</td></tr>
+            <tr><td>サイドバーナビゲーション接続</td><td><span class="badge badge-red">高</span></td><td>5h</td></tr>
+            <tr><td>バリュースコア実装（現在50固定）</td><td><span class="badge badge-yellow">中</span></td><td>15h</td></tr>
+            <tr><td>ログイン認証（JWT）</td><td><span class="badge badge-yellow">中</span></td><td>20h</td></tr>
+            <tr><td>セッションスコア入力UI（APIは実装済み）</td><td><span class="badge badge-gray">低</span></td><td>8h</td></tr>
+            <tr><td>スポンサー削除エンドポイント</td><td><span class="badge badge-gray">低</span></td><td>2h</td></tr>
+            <tr><td>本番DB（PostgreSQL）移行</td><td><span class="badge badge-gray">低</span></td><td>10h</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 3. システム構成 ─── -->
+    <section class="section" id="arch">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <h2>システム構成</h2>
+      </div>
+
+      <pre>┌──────────────────────────────────────────────────────────────────────┐
+│                    ブラウザ (http://localhost:5174)                    │
+│                                                                      │
+│  ┌──────────────────┐  ┌────────────────────┐  ┌──────────────────┐  │
+│  │   ダッシュボード   │  │  アンケート分析     │  │  個人詳細        │  │
+│  │   ★ モックデータ  │  │  ★ リアルデータ    │  │  ★ ハイブリッド  │  │
+│  └──────────────────┘  └────────────────────┘  └──────────────────┘  │
+└─────────────────────────────┬────────────────────────────────────────┘
+                               │ HTTP REST API
+┌─────────────────────────────▼────────────────────────────────────────┐
+│                     バックエンド (http://localhost:8000)               │
+│                                                                      │
+│     /athletes   /consultations   /survey   /matching   /sponsors     │
+│       ★リアル      ★リアル          ★リアル    △一部モック   ★リアル      │
+└──────┬──────────────────────────────────┬─────────────────────────────┘
+       │                                  │
+┌──────▼──────────┐                ┌──────▼───────────────┐
+│   SQLite DB      │                │  Google Sheets CSV   │
+│   orc_dev.db     │                │  （フォーム回答自動集計）│
+│   ★ リアル       │                │  ★ リアル             │
+└─────────────────┘                └──────────────────────┘</pre>
+
+      <h3>技術スタック</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>領域</th><th>技術</th><th>バージョン</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>フロントエンド</td><td><strong>React + TypeScript</strong></td><td>18系</td><td>UIコンポーネント</td></tr>
+            <tr><td>ビルドツール</td><td><strong>Vite</strong></td><td>5系</td><td>開発サーバー・バンドル</td></tr>
+            <tr><td>CSSフレームワーク</td><td><strong>Tailwind CSS</strong></td><td>v3</td><td>スタイリング</td></tr>
+            <tr><td>バックエンド</td><td><strong>FastAPI</strong></td><td>0.110+</td><td>REST API</td></tr>
+            <tr><td>ORM</td><td><strong>SQLAlchemy (async)</strong></td><td>2.0+</td><td>DB操作</td></tr>
+            <tr><td>DB（開発）</td><td><strong>SQLite + aiosqlite</strong></td><td>—</td><td>ローカル永続化</td></tr>
+            <tr><td>DB（本番候補）</td><td><strong>PostgreSQL</strong></td><td>14+</td><td>本番環境</td></tr>
+            <tr><td>HTTPクライアント</td><td><strong>httpx</strong></td><td>—</td><td>Google Sheets取得</td></tr>
+            <tr><td>Webサーバー</td><td><strong>Uvicorn</strong></td><td>—</td><td>ASGI実行</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-grid cols3">
+        <div class="stat-card">
+          <div class="label">フロントポート</div>
+          <div class="value" style="color: var(--accent-lit)">5174</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">バックエンドポート</div>
+          <div class="value" style="color: var(--green)">8000</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">APIドキュメント</div>
+          <div class="value" style="color: var(--amber); font-size:14px">/docs</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ─── 4. アスリート管理 ─── -->
+    <section class="section" id="athletes">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h2>アスリート管理</h2>
+      </div>
+      <p>コンサルティング対象のアスリートを登録・管理する中核機能です。氏名・種目・ステータスで検索できます。</p>
+
+      <h3>主要フィールド</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>フィールド名</th><th>型</th><th>必須</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>UUID</td><td>自動</td><td>主キー（自動生成）</td></tr>
+            <tr><td><code>full_name</code></td><td>VARCHAR</td><td>✅</td><td>氏名（フォーム照合にも使用）</td></tr>
+            <tr><td><code>email</code></td><td>VARCHAR</td><td>✅</td><td>メールアドレス（ユニーク）</td></tr>
+            <tr><td><code>sport</code></td><td>VARCHAR</td><td>✅</td><td>スポーツ種目</td></tr>
+            <tr><td><code>sport_category</code></td><td>ENUM</td><td>—</td><td>team / individual / combat / other</td></tr>
+            <tr><td><code>birth_year</code></td><td>INTEGER</td><td>—</td><td>生年</td></tr>
+            <tr><td><code>career_start_year</code></td><td>INTEGER</td><td>—</td><td>競技開始年</td></tr>
+            <tr><td><code>career_end_year</code></td><td>INTEGER</td><td>—</td><td>引退年</td></tr>
+            <tr><td><code>status</code></td><td>ENUM</td><td>✅</td><td>active / transitioning / retired</td></tr>
+            <tr><td><code>skill_scores</code></td><td>JSON</td><td>—</td><td>スキル評価辞書（マッチングに使用）</td></tr>
+            <tr><td><code>market_value_score</code></td><td>FLOAT(0-100)</td><td>—</td><td>市場価値スコア</td></tr>
+            <tr><td><code>notes</code></td><td>TEXT</td><td>—</td><td>コンサルタントメモ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 5. セッション管理 ─── -->
+    <section class="section" id="sessions">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <h2>セッション管理</h2>
+      </div>
+      <p>各アスリートに対して最大15回のコンサルティングセッションを管理します。各セッションには進捗ステータスとスコア（0-100）を記録できます。</p>
+
+      <h3>15セッション内容</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>セッション名</th><th>#</th><th>セッション名</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>初回ヒアリング</td><td>9</td><td>ネットワーク構築</td></tr>
+            <tr><td>2</td><td>自己分析</td><td>10</td><td>模擬面接①</td></tr>
+            <tr><td>3</td><td>強み整理</td><td>11</td><td>金融計画</td></tr>
+            <tr><td>4</td><td>市場調査</td><td>12</td><td>模擬面接②</td></tr>
+            <tr><td>5</td><td>キャリア設計</td><td>13</td><td>最終調整</td></tr>
+            <tr><td>6</td><td>スキルギャップ分析</td><td>14</td><td>セカンドキャリア確定</td></tr>
+            <tr><td>7</td><td>中間評価</td><td>15</td><td>卒業セッション</td></tr>
+            <tr><td>8</td><td>アクションプラン策定</td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>セッションスコア（0-100）色分け</h3>
+      <div class="card-grid cols3">
+        <div class="stat-card"><div class="label">80点以上</div><div class="value" style="color:var(--green)">優秀</div></div>
+        <div class="stat-card"><div class="label">60〜79点</div><div class="value" style="color:var(--accent-lit)">良好</div></div>
+        <div class="stat-card"><div class="label">40〜59点</div><div class="value" style="color:var(--yellow)">要注意</div></div>
+      </div>
+    </section>
+
+
+    <!-- ─── 6. 4軸アンケート分析 ─── -->
+    <section class="section" id="survey">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <h2>4軸アンケート分析</h2>
+      </div>
+
+      <p>Googleフォームの回答を自動取得し、過去・現在・未来・金融リテラシーの4軸でアスリートのセカンドキャリア準備状況を診断します。</p>
+
+      <div class="axis-row">
+        <div class="axis-card axis-past">
+          <div class="axis-label">AXIS 1</div>
+          <div class="axis-name">過去</div>
+          <div class="axis-sub">これまでの経験・蓄積</div>
+        </div>
+        <div class="axis-card axis-present">
+          <div class="axis-label">AXIS 2</div>
+          <div class="axis-name">現在</div>
+          <div class="axis-sub">今の準備・行動・状態</div>
+        </div>
+        <div class="axis-card axis-future">
+          <div class="axis-label">AXIS 3</div>
+          <div class="axis-name">未来</div>
+          <div class="axis-sub">これからの計画・展望</div>
+        </div>
+        <div class="axis-card axis-financial">
+          <div class="axis-label">AXIS 4</div>
+          <div class="axis-name">金融リテラシー</div>
+          <div class="axis-sub">資産・経済知識</div>
+        </div>
+      </div>
+
+      <h3>Googleフォーム連携フロー</h3>
+      <pre>1. アスリートがGoogleフォームに回答
+      ↓
+2. Googleスプレッドシートに自動保存
+      ↓
+3. スプレッドシートを「リンクを知っている人が閲覧可能」に設定
+      ↓
+4. バックエンドが60秒ごとにCSVを自動取得・パース
+      ↓
+5. 4軸スコア計算 → グレード判定 → フロントエンドに表示</pre>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <span>Googleフォームの設問タイトルをシステムが <strong>部分一致</strong> で照合しています。タイトルを大きく変更するとデータが取得できなくなります。</span>
+      </div>
+    </section>
+
+
+    <!-- ─── 7. スポンサーマッチング ─── -->
+    <section class="section" id="matching">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <h2>スポンサーマッチング</h2>
+      </div>
+      <p>アスリートのスキルスコアとスポンサーの希望条件を照合し、マッチングスコアを算出します。</p>
+
+      <h3>マッチングスコア構成</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>スコア種別</th><th>重み</th><th>算出方法</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td>スキル一致スコア</td><td>37.5%</td><td>アスリートのskill_scoresとスポンサーのdesired_skillsの加重一致度</td><td><span class="badge badge-green">実装済</span></td></tr>
+            <tr><td>種目カテゴリスコア</td><td>37.5%</td><td>sport_categoryとdesired_sport_categoriesの一致</td><td><span class="badge badge-green">実装済</span></td></tr>
+            <tr><td>バリュースコア</td><td>25%</td><td>価値観・志向の一致度</td><td><span class="badge badge-yellow">固定50点（未実装）</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>マッチングステータス遷移</h3>
+      <pre>suggested（候補）→ introduced（紹介済）→ negotiating（商談中）→ contracted（成立）
+                                                              └── rejected（不成立）</pre>
+    </section>
+
+
+    <!-- ─── 8. ダッシュボード ─── -->
+    <section class="section" id="dashboard">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <h2>ダッシュボード画面</h2>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ️</span>
+        <span>メインダッシュボードのKPI・テーブル・カードは現在 <strong>モックデータ（mock.ts）</strong> を使用しています。アンケート分析タブのみリアルデータです。</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>画面</th><th>コンポーネント</th><th>データ</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td>ダッシュボード</td><td>KPIカード（4枚）</td><td>モック</td><td><span class="badge badge-yellow">mock.ts</span></td></tr>
+            <tr><td>ダッシュボード</td><td>アスリート一覧テーブル</td><td>モック</td><td><span class="badge badge-yellow">mock.ts</span></td></tr>
+            <tr><td>ダッシュボード</td><td>セッション進捗カード</td><td>モック</td><td><span class="badge badge-yellow">mock.ts</span></td></tr>
+            <tr><td>ダッシュボード</td><td>マッチングカード</td><td>モック</td><td><span class="badge badge-yellow">mock.ts</span></td></tr>
+            <tr><td>アンケート分析</td><td>KPI・4軸評価・Grade分布</td><td>リアル</td><td><span class="badge badge-green">Google Sheets</span></td></tr>
+            <tr><td>アンケート分析</td><td>要支援アスリート一覧</td><td>リアル</td><td><span class="badge badge-green">Google Sheets</span></td></tr>
+            <tr><td>アンケート分析</td><td>個人別レポートカード</td><td>リアル</td><td><span class="badge badge-green">Google Sheets</span></td></tr>
+            <tr><td>個人ダッシュボード</td><td>4軸評価・総合得点</td><td>リアル</td><td><span class="badge badge-green">Google Sheets</span></td></tr>
+            <tr><td>個人ダッシュボード</td><td>セッション進捗グリッド</td><td>リアル</td><td><span class="badge badge-green">SQLite DB</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 9. DB スキーマ ─── -->
+    <section class="section" id="db">
+      <div class="section-header">
+        <div class="section-num">9</div>
+        <h2>DBスキーマ（全5テーブル）</h2>
+      </div>
+
+      <h3>athletes — アスリート</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>カラム</th><th>型</th><th>必須</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>VARCHAR(36)</td><td>✅</td><td>UUID主キー（自動生成）</td></tr>
+            <tr><td><code>full_name</code></td><td>VARCHAR</td><td>✅</td><td>氏名</td></tr>
+            <tr><td><code>email</code></td><td>VARCHAR</td><td>✅</td><td>メール（ユニーク）</td></tr>
+            <tr><td><code>sport</code></td><td>VARCHAR</td><td>✅</td><td>スポーツ種目</td></tr>
+            <tr><td><code>sport_category</code></td><td>ENUM</td><td>—</td><td>team/individual/combat/other</td></tr>
+            <tr><td><code>birth_year</code></td><td>INTEGER</td><td>—</td><td>生年</td></tr>
+            <tr><td><code>career_start_year</code></td><td>INTEGER</td><td>—</td><td>競技開始年</td></tr>
+            <tr><td><code>career_end_year</code></td><td>INTEGER</td><td>—</td><td>引退年</td></tr>
+            <tr><td><code>status</code></td><td>ENUM</td><td>✅</td><td>active / transitioning / retired</td></tr>
+            <tr><td><code>skill_scores</code></td><td>JSON</td><td>—</td><td>スキル評価辞書</td></tr>
+            <tr><td><code>market_value_score</code></td><td>FLOAT(0-100)</td><td>—</td><td>市場価値スコア</td></tr>
+            <tr><td><code>notes</code></td><td>TEXT</td><td>—</td><td>メモ</td></tr>
+            <tr><td><code>created_at</code></td><td>DATETIME</td><td>自動</td><td>作成日時</td></tr>
+            <tr><td><code>updated_at</code></td><td>DATETIME</td><td>自動</td><td>更新日時</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>consultations — セッション</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>カラム</th><th>型</th><th>必須</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>VARCHAR(36)</td><td>✅</td><td>UUID主キー</td></tr>
+            <tr><td><code>athlete_id</code></td><td>VARCHAR(36)</td><td>✅</td><td>外部キー → athletes.id</td></tr>
+            <tr><td><code>session_number</code></td><td>INTEGER(1-15)</td><td>✅</td><td>セッション番号</td></tr>
+            <tr><td><code>session_date</code></td><td>VARCHAR(20)</td><td>—</td><td>実施日（YYYY-MM-DD）</td></tr>
+            <tr><td><code>status</code></td><td>ENUM</td><td>✅</td><td>scheduled / completed / cancelled</td></tr>
+            <tr><td><code>score</code></td><td>INTEGER(0-100)</td><td>—</td><td>セッション評価点</td></tr>
+            <tr><td><code>duration_minutes</code></td><td>INTEGER</td><td>—</td><td>実施時間（分）</td></tr>
+            <tr><td><code>agenda</code></td><td>TEXT</td><td>—</td><td>アジェンダ</td></tr>
+            <tr><td><code>summary</code></td><td>TEXT</td><td>—</td><td>セッションまとめ</td></tr>
+            <tr><td><code>diagnosis_snapshot</code></td><td>JSON</td><td>—</td><td>診断スナップショット</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>sponsors — スポンサー</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>カラム</th><th>型</th><th>必須</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>VARCHAR(36)</td><td>✅</td><td>UUID主キー</td></tr>
+            <tr><td><code>name</code></td><td>VARCHAR</td><td>✅</td><td>企業・団体名</td></tr>
+            <tr><td><code>sponsor_type</code></td><td>ENUM</td><td>✅</td><td>corporate/school/startup/npo/other</td></tr>
+            <tr><td><code>is_active</code></td><td>BOOLEAN</td><td>✅</td><td>有効フラグ（削除の代替）</td></tr>
+            <tr><td><code>desired_skills</code></td><td>JSON</td><td>—</td><td>希望スキル辞書</td></tr>
+            <tr><td><code>desired_sport_categories</code></td><td>JSON</td><td>—</td><td>希望種目カテゴリ</td></tr>
+            <tr><td><code>matching_weights</code></td><td>JSON</td><td>—</td><td>マッチング重み設定</td></tr>
+            <tr><td><code>contact_email</code></td><td>VARCHAR</td><td>—</td><td>担当者メール</td></tr>
+            <tr><td><code>budget</code></td><td>FLOAT</td><td>—</td><td>支援予算（円）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>matchings — マッチング結果</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>カラム</th><th>型</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>VARCHAR(36)</td><td>UUID主キー</td></tr>
+            <tr><td><code>athlete_id</code></td><td>VARCHAR(36)</td><td>外部キー → athletes.id</td></tr>
+            <tr><td><code>sponsor_id</code></td><td>VARCHAR(36)</td><td>外部キー → sponsors.id</td></tr>
+            <tr><td><code>overall_score</code></td><td>FLOAT</td><td>総合マッチングスコア</td></tr>
+            <tr><td><code>skill_score</code></td><td>FLOAT</td><td>スキル一致スコア</td></tr>
+            <tr><td><code>sport_category_score</code></td><td>FLOAT</td><td>種目一致スコア</td></tr>
+            <tr><td><code>values_score</code></td><td>FLOAT</td><td>価値観スコア（現在固定50）</td></tr>
+            <tr><td><code>status</code></td><td>ENUM</td><td>suggested/introduced/negotiating/contracted/rejected</td></tr>
+            <tr><td><code>is_agent_approved</code></td><td>BOOLEAN</td><td>エージェント承認フラグ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 10. API エンドポイント ─── -->
+    <section class="section" id="api">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <h2>APIエンドポイント一覧</h2>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">✅</span>
+        <span>全エンドポイントは <code>http://localhost:8000/docs</code>（Swagger UI）で対話型テストができます。</span>
+      </div>
+
+      <h3>アスリート管理 <code>/api/v1/athletes</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method-post">POST</span></td><td><code>/athletes/</code></td><td>アスリート新規登録</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/athletes/</code></td><td>一覧取得（name/sport/statusフィルタ）</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/athletes/{id}</code></td><td>1件取得</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-patch">PATCH</span></td><td><code>/athletes/{id}</code></td><td>更新</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-delete">DELETE</span></td><td><code>/athletes/{id}</code></td><td>削除</td><td><span class="badge badge-green">正常</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>セッション管理 <code>/api/v1/consultations</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method-post">POST</span></td><td><code>/consultations/</code></td><td>セッション作成</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/consultations/athlete/{id}</code></td><td>選手の全セッション</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/consultations/athlete/{id}/progress</code></td><td>進捗サマリ（score含む）</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-patch">PATCH</span></td><td><code>/consultations/{id}</code></td><td>更新（スコア記録可）</td><td><span class="badge badge-green">正常</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>アンケート分析 <code>/api/v1/survey</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/survey/responses</code></td><td>全回答者データ</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/survey/analytics</code></td><td>4軸集計ダッシュボードデータ</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/survey/athlete/{name}</code></td><td>特定選手の回答</td><td><span class="badge badge-green">正常</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>スポンサー管理 <code>/api/v1/sponsors</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method-post">POST</span></td><td><code>/sponsors/</code></td><td>スポンサー登録</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/sponsors/</code></td><td>一覧取得</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/sponsors/{id}</code></td><td>1件取得</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-patch">PATCH</span></td><td><code>/sponsors/{id}</code></td><td>更新</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-delete">DELETE</span></td><td><code>/sponsors/{id}</code></td><td>削除（is_activeフラグで代替）</td><td><span class="badge badge-yellow">未実装</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>マッチング <code>/api/v1/matching</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>メソッド</th><th>パス</th><th>説明</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method-post">POST</span></td><td><code>/matching/run</code></td><td>マッチング実行（top_k指定可）</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-get">GET</span></td><td><code>/matching/athlete/{id}</code></td><td>選手のマッチング一覧</td><td><span class="badge badge-green">正常</span></td></tr>
+            <tr><td><span class="method method-patch">PATCH</span></td><td><code>/matching/{id}/status</code></td><td>ステータス更新</td><td><span class="badge badge-green">正常（BUG-01修正済）</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 11. フォーム設問定義 ─── -->
+    <section class="section" id="form">
+      <div class="section-header">
+        <div class="section-num">11</div>
+        <h2>Googleフォーム設問定義</h2>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <span>以下の設問タイトルはGoogleフォームと<strong>完全一致（部分一致）</strong>が必要です。タイトルを大きく変えるとバックエンドがデータを認識できなくなります。</span>
+      </div>
+
+      <h3>基本情報</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設問テキスト</th><th>型</th><th>分析キー</th></tr></thead>
+          <tbody>
+            <tr><td>氏名</td><td>テキスト</td><td><code>name</code></td></tr>
+            <tr><td>メールアドレス</td><td>テキスト</td><td><code>email</code></td></tr>
+            <tr><td>年齢</td><td>テキスト（数値）</td><td><code>age</code></td></tr>
+            <tr><td>性別</td><td>選択（男性/女性/その他）</td><td><code>gender</code></td></tr>
+            <tr><td>スポーツ種目（例：プロ野球、社会人野球）</td><td>テキスト</td><td><code>sport</code></td></tr>
+            <tr><td>最終キャリアにおける年数</td><td>テキスト（数値）</td><td><code>career_years</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>過去軸（AXIS 1）：現役時代の準備・蓄積</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設問テキスト</th><th>1（低）の意味</th><th>6（高）の意味</th><th>分析キー</th></tr></thead>
+          <tbody>
+            <tr><td>これまで引退後のセカンドキャリアについてどれくらい考えてきましたか？</td><td>全く考えてこなかった</td><td>とても考えてきた</td><td><code>career_consideration</code></td></tr>
+            <tr><td>これまでセカンドキャリアについてサポートを受けられる機会はどれくらいありましたか？</td><td>全くなかった</td><td>十分あった</td><td><code>support_opportunity</code></td></tr>
+            <tr><td>セカンドキャリアで活かせる強み・スキルは明確化していますか？</td><td>全く明確化していない</td><td>とても明確化している</td><td><code>skill_clarity</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>現在軸（AXIS 2）：今の準備・行動</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設問テキスト</th><th>1（低）の意味</th><th>6（高）の意味</th><th>分析キー</th></tr></thead>
+          <tbody>
+            <tr><td>これからのキャリアをサポートしてくれる体制が周囲にありますか？</td><td>全くない</td><td>とても充実している</td><td><code>support_system</code></td></tr>
+            <tr><td>セカンドキャリアとして実現したいビジョン・目標は明確化していますか？</td><td>全く明確化していない</td><td>とても明確化している</td><td><code>vision_clarity</code></td></tr>
+            <tr><td>セカンドキャリアとしてのビジョン・目標の実現に向けて具体的に行動できていますか？</td><td>全く行動できていない</td><td>具体的に行動している</td><td><code>action_level</code></td></tr>
+            <tr><td>セカンドキャリアに向けて足りないと思うスキルや知識は明確化していますか？</td><td>全く明確化していない</td><td>とても明確化している</td><td><code>missing_skill_clarity</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>未来軸（AXIS 3）：将来への展望・不安</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設問テキスト</th><th>1（低）の意味</th><th>6（高）の意味</th><th>分析キー</th><th>方向</th></tr></thead>
+          <tbody>
+            <tr><td>セカンドキャリアにおいても現在のスポーツに関わっていたいと思いますか？</td><td>全く関わりたくない</td><td>とても関わっていたい</td><td><code>sport_involvement</code></td><td>↑ 高いほど良</td></tr>
+            <tr><td>将来のキャリアに対する不安をどれくらい感じますか？</td><td>全く感じない</td><td>とても強く感じる</td><td><code>career_anxiety</code></td><td>↓ 高いほど要支援</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>金融リテラシー軸（AXIS 4）：資産・経済知識</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>設問テキスト</th><th>1（低）の意味</th><th>6（高）の意味</th><th>分析キー</th><th>方向</th></tr></thead>
+          <tbody>
+            <tr><td>引退後の資産形成に関する知識を持っていますか？</td><td>全く持っていない</td><td>十分持っている</td><td><code>asset_knowledge</code></td><td>↑ 高いほど良</td></tr>
+            <tr><td>引退後の生活に向けた資産形成の準備はできていますか？</td><td>全くできていない</td><td>十分できている</td><td><code>asset_preparation</code></td><td>↑ 高いほど良</td></tr>
+            <tr><td>将来的な資産形成に関する目標と計画は明確化していますか？</td><td>全く明確化していない</td><td>とても明確化している</td><td><code>asset_plan</code></td><td>↑ 高いほど良</td></tr>
+            <tr><td>引退後の経済的安定に不安は感じますか？</td><td>全く感じない</td><td>とても強く感じる</td><td><code>economic_anxiety</code></td><td>↓ 高いほど要支援</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ─── 12. スコア計算式 ─── -->
+    <section class="section" id="calc">
+      <div class="section-header">
+        <div class="section-num">12</div>
+        <h2>スコア計算式</h2>
+      </div>
+
+      <pre>// ── 軸スコア（すべて 1.0〜6.0 の範囲）──
+
+過去スコア    = (career_consideration + support_opportunity + skill_clarity) / 3
+
+現在スコア    = (support_system + vision_clarity + action_level + missing_skill_clarity) / 4
+
+未来スコア    = sport_involvement                   // ゲージ表示用（前向き指標）
+未来不安      = career_anxiety                      // グレード判定用（不安指標）
+
+金融スコア    = (asset_knowledge + asset_preparation + asset_plan) / 3
+金融不安      = economic_anxiety                    // 別途表示
+
+// ── 総合得点（0〜100）──
+// 以下 6 成分の平均を 0-100 に正規化
+
+成分 = [
+  過去スコア,
+  現在スコア,
+  sport_involvement,
+  7 - career_anxiety,      ← 不安を反転（低不安 = 高スコア）
+  金融スコア,
+  7 - economic_anxiety,    ← 不安を反転
+]
+
+総合得点 = round( (成分の平均 - 1) / 5 × 100, 1 )</pre>
+
+      <h4>計算例</h4>
+      <pre>過去=4.0, 現在=3.5, sport_involvement=5.0, career_anxiety=3.0, 金融=3.5, economic_anxiety=4.0
+
+成分 = [4.0, 3.5, 5.0, (7-3.0)=4.0, 3.5, (7-4.0)=3.0]
+平均 = (4.0 + 3.5 + 5.0 + 4.0 + 3.5 + 3.0) / 6 = 3.833
+
+総合得点 = (3.833 - 1) / 5 × 100 ≈ 56.7点</pre>
+    </section>
+
+
+    <!-- ─── 13. グレード判定基準 ─── -->
+    <section class="section" id="grade">
+      <div class="section-header">
+        <div class="section-num">13</div>
+        <h2>グレード判定基準</h2>
+      </div>
+
+      <h3>過去・現在軸（高スコア = 準備できている = 良）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>グレード</th><th>スコア範囲</th><th>評価タイトル</th><th>評価テキスト</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green" style="font-size:13px;font-weight:700">A</span></td><td>4.5 以上</td><td>強固な基盤 / ビジョンと行動が揃っている</td><td>十分な準備と強みを持っている</td></tr>
+            <tr><td><span class="badge badge-blue" style="font-size:13px;font-weight:700">B</span></td><td>3.5〜4.4</td><td>意識はある / 方向性が見え始めている</td><td>着実な積み上げが成果につながる</td></tr>
+            <tr><td><span class="badge badge-yellow" style="font-size:13px;font-weight:700">C</span></td><td>2.5〜3.4</td><td>準備不足 / ビジョン・行動の強化が必要</td><td>早めの具体的行動が重要</td></tr>
+            <tr><td><span class="badge badge-red" style="font-size:13px;font-weight:700">D</span></td><td>2.4 以下</td><td>初期段階 / 今すぐ行動開始が必要</td><td>今すぐサポートが必要</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>未来軸（career_anxiety 不安スコアで判定 — 低いほど良）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>グレード</th><th>不安スコア範囲</th><th>評価タイトル</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green" style="font-size:13px;font-weight:700">A</span></td><td>2.0 以下</td><td>不安が少なく前向きに描けている</td></tr>
+            <tr><td><span class="badge badge-blue" style="font-size:13px;font-weight:700">B</span></td><td>2.1〜3.0</td><td>適度な緊張感で向き合えている</td></tr>
+            <tr><td><span class="badge badge-yellow" style="font-size:13px;font-weight:700">C</span></td><td>3.1〜4.0</td><td>不安が行動の妨げになり始めている</td></tr>
+            <tr><td><span class="badge badge-red" style="font-size:13px;font-weight:700">D</span></td><td>4.1 以上</td><td>強い不安・早急なサポートが必要</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>金融リテラシー軸（literacy × anxiety の2×2マトリクス）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>グレード</th><th>literacy スコア</th><th>anxiety スコア</th><th>評価</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-green" style="font-size:13px;font-weight:700">A</span></td><td>≥ 3.5（高知識）</td><td>&lt; 3.5（低不安）</td><td>知識・計画が整っており不安も少ない</td></tr>
+            <tr><td><span class="badge badge-blue" style="font-size:13px;font-weight:700">B</span></td><td>≥ 3.5（高知識）</td><td>≥ 3.5（高不安）</td><td>知識はあるが経済的不安が残存</td></tr>
+            <tr><td><span class="badge badge-yellow" style="font-size:13px;font-weight:700">C</span></td><td>&lt; 3.5（低知識）</td><td>&lt; 3.5（低不安）</td><td>知識不足だが不安は低め</td></tr>
+            <tr><td><span class="badge badge-red" style="font-size:13px;font-weight:700">D</span></td><td>&lt; 3.5（低知識）</td><td>≥ 3.5（高不安）</td><td>知識不足 × 高不安 — 早急対応必要</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>要支援アスリート判定</h3>
+      <p>4軸のうち <strong>2軸以上でC/D判定</strong> の選手を「要支援アスリート」としてダッシュボードにアラート表示します。</p>
+    </section>
+
+
+    <!-- ─── 14. 環境構築 ─── -->
+    <section class="section" id="env">
+      <div class="section-header">
+        <div class="section-num">14</div>
+        <h2>環境構築</h2>
+      </div>
+
+      <h3>.env 設定（必須）</h3>
+      <pre>DATABASE_URL=sqlite+aiosqlite:///./orc_dev.db
+DEBUG=true
+APP_NAME=OneRise Core (ORC)
+APP_VERSION=0.1.0
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5174
+
+# Google Sheets 連携（必須）
+GOOGLE_SHEET_ID=（スプレッドシートID — URLの /d/XXXX/edit の XXXX 部分）
+GOOGLE_SHEET_GID=（シートGID — URLの ?gid=XXXX の XXXX 部分）</pre>
+
+      <h3>Google Sheets 公開設定</h3>
+      <pre>1. Googleフォーム → 「回答」タブ → スプレッドシートにリンク
+2. 生成されたスプレッドシートを開く
+3. 「共有」→「リンクを知っている全員」→「閲覧者」に設定
+4. URLから SHEET_ID と GID を取得して .env に記入</pre>
+
+      <h3>バックエンド起動</h3>
+      <pre>cd onerise-project-os
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000</pre>
+
+      <h3>フロントエンド起動</h3>
+      <pre>cd frontend
+npm install
+npm run dev                         # → http://localhost:5174 で起動</pre>
+
+      <h3>アクセスURL</h3>
+      <div class="card-grid cols3">
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;color:var(--text-mute);margin-bottom:4px">フロントエンド</div>
+          <code>localhost:5174</code>
+        </div>
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;color:var(--text-mute);margin-bottom:4px">バックエンドAPI</div>
+          <code>localhost:8000</code>
+        </div>
+        <div class="card" style="padding:16px">
+          <div style="font-size:11px;color:var(--text-mute);margin-bottom:4px">Swagger UI</div>
+          <code>localhost:8000/docs</code>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ─── 15. ディレクトリ構成 ─── -->
+    <section class="section" id="dir">
+      <div class="section-header">
+        <div class="section-num">15</div>
+        <h2>ディレクトリ構成</h2>
+      </div>
+
+      <pre>onerise-project-os/
+├── app/
+│   ├── api/
+│   │   └── v1/
+│   │       ├── endpoints/
+│   │       │   ├── athletes.py          # アスリートCRUD
+│   │       │   ├── consultations.py     # セッション管理（スコア含む）
+│   │       │   ├── survey.py            # アンケート分析
+│   │       │   ├── sponsors.py          # スポンサー管理
+│   │       │   └── matching.py          # マッチング
+│   │       └── router.py
+│   ├── models/
+│   │   ├── athlete.py
+│   │   ├── consultation.py              # scoreカラム含む
+│   │   ├── sponsor.py
+│   │   └── matching.py
+│   ├── schemas/
+│   │   ├── athlete.py
+│   │   ├── consultation.py              # score(0-100) バリデーション
+│   │   ├── sponsor.py
+│   │   └── matching.py
+│   ├── services/
+│   │   ├── survey_service.py            # 4軸分析エンジン（核心）
+│   │   └── matching_engine.py           # マッチングスコア計算
+│   ├── core/
+│   │   └── config.py
+│   ├── db/
+│   │   └── session.py
+│   └── main.py
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       │   ├── survey/
+│       │   │   ├── SurveyDashboard.tsx      # 全体分析ダッシュボード
+│       │   │   ├── AxisCard.tsx             # 軸別評価カード
+│       │   │   ├── AthleteReportCard.tsx    # 個人別折りたたみカード
+│       │   │   ├── GradeDistribution.tsx    # グレード分布グラフ
+│       │   │   └── AthletePersonalDashboard.tsx  # 個人詳細画面
+│       │   ├── AthleteTable.tsx
+│       │   ├── SessionProgressCard.tsx
+│       │   └── Sidebar.tsx
+│       ├── hooks/
+│       │   └── useSurveyData.ts             # 全データフック定義
+│       ├── data/
+│       │   └── mock.ts                      # ダッシュボード用モックデータ
+│       └── App.tsx                          # ルーティング・タブ管理
+│
+├── docs/
+│   ├── ORC_仕様書.html                      # 本ファイル
+│   ├── ORC_仕様書_v1.0.md
+│   └── ORC_現状確認レポート.md
+├── requirements.txt
+├── .env                                     # シークレット（Git除外必須）
+└── orc_dev.db                               # SQLite DB（Git除外推奨）</pre>
+    </section>
+
+
+    <!-- ─── 16. 見積もり ─── -->
+    <section class="section" id="cost">
+      <div class="section-header">
+        <div class="section-num">16</div>
+        <h2>見積もり</h2>
+      </div>
+
+      <div class="card-grid cols3" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="label">想定単価</div>
+          <div class="value" style="color:var(--accent-lit)">¥3,000<span style="font-size:14px;font-weight:400;color:var(--text-mute)">/h</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">総工数目安</div>
+          <div class="value" style="color:var(--green)">167h</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">合計（¥500,000版）</div>
+          <div class="value" style="color:var(--amber)">¥501,000</div>
+        </div>
+      </div>
+
+      <h3>フェーズ別内訳</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>フェーズ</th><th>主な作業</th><th>工数</th><th>金額</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>環境構築・設計</td><td>開発環境セットアップ、DB設計、API設計書作成</td><td>15h</td><td>¥45,000</td></tr>
+            <tr><td>2</td><td>バックエンド基盤</td><td>FastAPI初期設定、SQLAlchemy、SQLite接続</td><td>20h</td><td>¥60,000</td></tr>
+            <tr><td>3</td><td>アスリートAPI</td><td>CRUD 5エンドポイント + バリデーション</td><td>15h</td><td>¥45,000</td></tr>
+            <tr><td>4</td><td>セッション管理API</td><td>CRUD + 進捗エンドポイント</td><td>15h</td><td>¥45,000</td></tr>
+            <tr><td>5</td><td>Googleフォーム連携</td><td>CSVフェッチ・パース処理</td><td>12h</td><td>¥36,000</td></tr>
+            <tr><td>6</td><td>4軸分析エンジン</td><td>スコア計算・グレード判定・評価テキスト生成</td><td>18h</td><td>¥54,000</td></tr>
+            <tr><td>7</td><td>フロントUI基盤</td><td>Vite+React+Tailwind設定・レイアウト構築</td><td>12h</td><td>¥36,000</td></tr>
+            <tr><td>8</td><td>ダッシュボード画面</td><td>KPIカード・アスリートテーブル・セッション進捗</td><td>20h</td><td>¥60,000</td></tr>
+            <tr><td>9</td><td>アンケート分析画面</td><td>4軸カード・Grade分布・アラート・個人別レポート</td><td>25h</td><td>¥75,000</td></tr>
+            <tr><td>10</td><td>テスト・修正・納品</td><td>バグ修正・コードレビュー・動作確認・ドキュメント整備</td><td>15h</td><td>¥45,000</td></tr>
+            <tr style="background:rgba(94,106,210,.06);font-weight:600"><td></td><td>合計</td><td></td><td><strong>167h</strong></td><td><strong>¥501,000</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>将来追加機能の費用目安</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>追加機能</th><th>追加工数</th><th>追加費用目安</th></tr></thead>
+          <tbody>
+            <tr><td>ダッシュボードを実データに切り替え（mock.ts廃止）</td><td>20h</td><td>¥60,000</td></tr>
+            <tr><td>サイドバーナビゲーション接続</td><td>5h</td><td>¥15,000</td></tr>
+            <tr><td>バリュースコア実装（マッチング精度向上）</td><td>15h</td><td>¥45,000</td></tr>
+            <tr><td>ログイン認証（JWT）</td><td>20h</td><td>¥60,000</td></tr>
+            <tr><td>セッションスコア入力UI</td><td>8h</td><td>¥24,000</td></tr>
+            <tr><td>本番環境構築（PostgreSQL + クラウドデプロイ）</td><td>15h</td><td>¥45,000</td></tr>
+            <tr style="background:rgba(94,106,210,.06);font-weight:600"><td>フルスペック版追加合計</td><td>83h</td><td>¥249,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ️</span>
+        <span>開発会社に依頼した場合は <strong>¥200〜300万</strong> 相当の仕様です。フリーランス（初心者〜中級）への委託で ¥50〜75万 が現実的な市場相場です。</span>
+      </div>
+    </section>
+
+
+    <!-- ─── 17. 引き継ぎ要件 ─── -->
+    <section class="section" id="handoff">
+      <div class="section-header">
+        <div class="section-num">17</div>
+        <h2>引き継ぎ要件・発注チェックリスト</h2>
+      </div>
+
+      <h3>発注先に確認すること</h3>
+      <div class="card">
+        <ul style="color: var(--text-sec); font-size:13px; line-height:2.2; padding-left:8px; list-style:none">
+          <li>☐ FastAPI / SQLAlchemy async の実務経験があるか</li>
+          <li>☐ React + TypeScript の実務経験があるか</li>
+          <li>☐ 非同期処理（async/await）を理解しているか</li>
+          <li>☐ Git を使ったバージョン管理ができるか</li>
+          <li>☐ GitHubで途中経過を共有してもらえるか</li>
+          <li>☐ フェーズ完了ごとに中間納品・検収できるか</li>
+          <li>☐ 納品後の質問対応は何時間まで無料か</li>
+        </ul>
+      </div>
+
+      <h3>引き継ぎ時に渡すもの</h3>
+      <div class="card">
+        <ul style="color: var(--text-sec); font-size:13px; line-height:2.2; padding-left:8px; list-style:none">
+          <li>☐ 本ドキュメント（ORC_仕様書.html）</li>
+          <li>☐ ORC_現状確認レポート.md（バグ・モックデータの一覧）</li>
+          <li>☐ .env.example（シークレット除外版）</li>
+          <li>☐ GitHubリポジトリのアクセス権限</li>
+        </ul>
+      </div>
+
+      <h3>説明が必要な重要事項</h3>
+      <div class="card">
+        <ul style="color: var(--text-sec); font-size:13px; line-height:2.2; padding-left:8px; list-style:none">
+          <li>☐ ダッシュボードタブはモックデータ、アンケートタブはリアルデータである</li>
+          <li>☐ Googleフォームの設問タイトルを変更してはいけない（照合が壊れる）</li>
+          <li>☐ SQLiteは開発用。本番前にPostgreSQLへの移行が必要</li>
+          <li>☐ SECRET_KEY は本番前に必ず変更すること</li>
+          <li>☐ .env はGitに含めないこと（すでに.gitignoreに記載済み）</li>
+        </ul>
+      </div>
+
+      <h3>受け入れ条件（検収基準）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>確認項目</th><th>確認方法</th></tr></thead>
+          <tbody>
+            <tr><td>アスリートCRUDが正常動作する</td><td>Swagger UIで各エンドポイントをテスト</td></tr>
+            <tr><td>アンケート分析画面がリアルデータを表示する</td><td>Google Sheetsに回答後、ブラウザで確認</td></tr>
+            <tr><td>15回セッションの進捗が記録・表示できる</td><td>アスリート登録→セッション作成→進捗確認</td></tr>
+            <tr><td>既存の4軸評価機能が壊れていない</td><td>アンケート分析タブでA〜Dグレードが表示される</td></tr>
+            <tr><td>マッチング機能が動作する</td><td><code>POST /matching/run</code> でスコア付き結果が返る</td></tr>
+            <tr><td>API全エンドポイントが確認できる</td><td><code>localhost:8000/docs</code> にアクセス</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>リスクと対策</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>リスク</th><th>対策</th></tr></thead>
+          <tbody>
+            <tr><td>初心者エンジニアの工数超過</td><td>フェーズ完了ごとに中間納品・検収</td></tr>
+            <tr><td>連絡が途絶える</td><td>週次進捗報告をルール化（週1回のGitHub push必須）</td></tr>
+            <tr><td>品質が期待を下回る</td><td>本仕様書を契約書に添付し要件を明確化</td></tr>
+            <tr><td>後から仕様変更が発生する</td><td>変更は別途追加費用として合意してから対応</td></tr>
+            <tr><td>Googleフォームのデータが取れなくなる</td><td>設問タイトル変更禁止ルールを守る</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- Footer -->
+    <div class="footer">
+      <span>OneRise Core (ORC) — システム仕様書 v1.1</span>
+      <span>最終更新: 2026年3月21日</span>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Highlight active section in ToC
+  const links = document.querySelectorAll('.toc a');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.style.background = '');
+        links.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.toc a[href="#${e.target.id}"]`);
+        if (active) {
+          active.style.background = 'rgba(94,106,210,0.15)';
+          active.style.color = '#818CF8';
+        }
+      }
+    });
+  }, { rootMargin: '-20% 0% -70% 0%' });
+  document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

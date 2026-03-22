@@ -1,0 +1,33 @@
+# 環境変数（シークレット含む）
+.env
+
+# Python仮想環境
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# データベース（ローカルデータ）
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js
+node_modules/
+frontend/node_modules/
+
+# ビルド成果物
+frontend/dist/
+frontend/.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

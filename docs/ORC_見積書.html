@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>見積書 — OneRise Core プロトタイプ開発</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      background: #F5F5F5;
+      color: #1A1A1A;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .page {
+      width: 794px;
+      min-height: 1123px;
+      background: #FFFFFF;
+      margin: 32px auto;
+      padding: 56px 64px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    }
+
+    /* Header */
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #1A1A1A;
+      margin-bottom: 32px;
+    }
+    .doc-title { font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+    .doc-title .sub { font-size: 13px; font-weight: 400; color: #666; margin-top: 4px; }
+    .doc-meta { text-align: right; font-size: 12px; color: #444; line-height: 1.9; }
+    .doc-meta .doc-no { font-size: 13px; font-weight: 700; color: #1A1A1A; }
+
+    /* Parties */
+    .parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .party-box {
+      border: 1px solid #D0D0D0;
+      border-radius: 4px;
+      padding: 16px 18px;
+    }
+    .party-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: #888; margin-bottom: 8px;
+    }
+    .party-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .party-detail { font-size: 12px; color: #666; }
+
+    /* Summary box */
+    .summary-box {
+      background: #1A1A1A;
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .summary-box .label { font-size: 13px; color: #AAA; }
+    .summary-box .amount {
+      font-size: 32px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-box .amount .currency { font-size: 16px; font-weight: 400; margin-right: 2px; color: #CCC; }
+    .summary-box .note { font-size: 11px; color: #888; margin-top: 3px; }
+    .summary-box .badge-proto {
+      background: #E8F0FE; color: #1A73E8;
+      border: 1px solid #AECBFA; border-radius: 100px;
+      font-size: 11px; font-weight: 700; padding: 4px 12px;
+      letter-spacing: .04em;
+    }
+
+    /* Section */
+    h2 {
+      font-size: 12px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: #666;
+      border-bottom: 1px solid #E0E0E0;
+      padding-bottom: 6px; margin-bottom: 14px; margin-top: 28px;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 8px; }
+    thead tr { background: #F5F5F5; }
+    thead th {
+      padding: 8px 12px; text-align: left;
+      font-size: 11px; font-weight: 700; color: #666;
+      border-bottom: 2px solid #D0D0D0;
+    }
+    thead th.right { text-align: right; }
+    tbody tr { border-bottom: 1px solid #EEEEEE; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 8px 12px; color: #333; vertical-align: top; }
+    tbody td.right { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody td.mute { color: #888; font-size: 11px; }
+    tfoot tr { background: #F8F8F8; border-top: 2px solid #1A1A1A; }
+    tfoot td { padding: 10px 12px; font-weight: 700; }
+    tfoot td.right { text-align: right; font-size: 14px; }
+
+    /* Scope */
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+    .scope-box { border: 1px solid #E0E0E0; border-radius: 4px; padding: 14px 16px; }
+    .scope-box.in { border-left: 3px solid #1A73E8; }
+    .scope-box.out { border-left: 3px solid #D93025; }
+    .scope-box h3 { font-size: 11px; font-weight: 700; letter-spacing: .06em; margin-bottom: 8px; }
+    .scope-box.in h3 { color: #1A73E8; }
+    .scope-box.out h3 { color: #D93025; }
+    .scope-box ul { padding-left: 14px; }
+    .scope-box li { font-size: 12px; color: #444; line-height: 1.9; }
+
+    /* Notice */
+    .notice-box {
+      border: 1px solid #FBBC04;
+      background: #FFFDE7;
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #555;
+      margin-top: 16px;
+    }
+    .notice-box strong { color: #333; }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #E0E0E0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .terms { margin-top: 8px; }
+    .terms li { font-size: 11.5px; color: #555; line-height: 1.9; padding-left: 4px; }
+
+    @media print {
+      body { background: white; }
+      .page { box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <div>
+      <div class="doc-title">
+        御見積書
+        <div class="sub">OneRise Core — プロトタイプ開発</div>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <div class="doc-no">No. ORC-EST-001</div>
+      <div>発行日：2026年3月22日</div>
+      <div>有効期限：2026年4月22日</div>
+    </div>
+  </div>
+
+  <!-- Parties -->
+  <div class="parties">
+    <div class="party-box">
+      <div class="party-label">発注者</div>
+      <div class="party-name">OneRise 株式会社</div>
+      <div class="party-detail">ご担当者様</div>
+    </div>
+    <div class="party-box">
+      <div class="party-label">受注者</div>
+      <div class="party-name">開発者（フリーランス）</div>
+      <div class="party-detail">作業単価：¥3,000 / 時間</div>
+    </div>
+  </div>
+
+  <!-- Total -->
+  <div class="summary-box">
+    <div>
+      <div class="label">御見積総額（税抜）</div>
+      <div class="amount"><span class="currency">¥</span>500,000</div>
+      <div class="note">消費税別途 / プロトタイプ版スコープ</div>
+    </div>
+    <div class="badge-proto">PROTOTYPE</div>
+  </div>
+
+  <!-- Scope -->
+  <h2>開発スコープ</h2>
+  <div class="scope-grid">
+    <div class="scope-box in">
+      <h3>✅ スコープ内（本見積に含む）</h3>
+      <ul>
+        <li>アスリート情報の登録・管理（CRUD）</li>
+        <li>15回セッション進捗トラッキング</li>
+        <li>Googleフォーム自動取得・連携</li>
+        <li>4軸診断（過去・現在・未来・金融）</li>
+        <li>4軸グレード評価（A〜D）</li>
+        <li>総合得点（0〜100）算出・表示</li>
+        <li>要支援アスリートアラート</li>
+        <li>個人別ダッシュボード（氏名検索）</li>
+        <li>スポンサー登録・管理（基本機能）</li>
+        <li>ローカル動作環境（開発用）</li>
+      </ul>
+    </div>
+    <div class="scope-box out">
+      <h3>❌ スコープ外（追加費用）</h3>
+      <ul>
+        <li>ログイン認証・権限管理</li>
+        <li>本番環境構築・クラウドデプロイ</li>
+        <li>独自ドメイン・SSL設定</li>
+        <li>メール通知・アラート機能</li>
+        <li>PDF出力・レポートエクスポート</li>
+        <li>スポンサーマッチング高度化</li>
+        <li>データバックアップ自動化</li>
+        <li>スマートフォン対応（レスポンシブ）</li>
+        <li>セキュリティ診断・ペネトレーションテスト</li>
+        <li>運用保守・障害対応（納品後）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Phases -->
+  <h2>フェーズ別内訳</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>フェーズ</th>
+        <th>主な作業内容</th>
+        <th class="right">工数</th>
+        <th class="right">金額（税抜）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>環境構築・設計</td>
+        <td class="mute">開発環境セットアップ、DB設計、API設計書作成</td>
+        <td class="right">15h</td>
+        <td class="right">¥45,000</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>バックエンド基盤</td>
+        <td class="mute">FastAPI設定、SQLAlchemy、SQLite接続</td>
+        <td class="right">20h</td>
+        <td class="right">¥60,000</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>アスリート管理API</td>
+        <td class="mute">CRUD 5エンドポイント + バリデーション</td>
+        <td class="right">15h</td>
+        <td class="right">¥45,000</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>セッション管理API</td>
+        <td class="mute">CRUD + 進捗集計エンドポイント</td>
+        <td class="right">15h</td>
+        <td class="right">¥45,000</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Googleフォーム連携</td>
+        <td class="mute">CSVフェッチ・パース・自動更新</td>
+        <td class="right">12h</td>
+        <td class="right">¥36,000</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>4軸分析エンジン</td>
+        <td class="mute">スコア計算・グレード判定・評価テキスト生成</td>
+        <td class="right">18h</td>
+        <td class="right">¥54,000</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>フロントUI基盤</td>
+        <td class="mute">React + Vite + Tailwind 初期設定・レイアウト</td>
+        <td class="right">12h</td>
+        <td class="right">¥36,000</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>ダッシュボード画面</td>
+        <td class="mute">KPIカード・アスリートテーブル・セッション進捗</td>
+        <td class="right">20h</td>
+        <td class="right">¥60,000</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>アンケート分析画面</td>
+        <td class="mute">4軸カード・Grade分布・アラート・個人別レポート</td>
+        <td class="right">25h</td>
+        <td class="right">¥75,000</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>テスト・修正・納品</td>
+        <td class="mute">バグ修正・動作確認・コードレビュー・ドキュメント整備</td>
+        <td class="right">15h</td>
+        <td class="right">¥45,000</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3"><strong>合計</strong></td>
+        <td class="right"><strong>167h</strong></td>
+        <td class="right"><strong>¥501,000</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Notes -->
+  <h2>重要事項・条件</h2>
+  <ul class="terms">
+    <li>本見積はプロトタイプ（動作確認・業務検証用）の開発費用です。商用運用・本番稼働には別途費用が発生します。</li>
+    <li>スコープ外の追加機能・仕様変更は、別途見積もりおよび仕様書の提示・合意後に対応します。</li>
+    <li>フェーズ完了ごとに中間納品・検収を行います。全フェーズ完了後に最終検収とします。</li>
+    <li>作業単価は¥3,000/時間。工数が上記を超える場合は事前にご連絡のうえ合意を得てから作業を継続します。</li>
+    <li>Googleフォームのスプレッドシート公開設定およびシートIDの提供は発注者が行います。</li>
+    <li>開発環境はローカル（localhost）前提。本番サーバーへのデプロイは別途費用です。</li>
+    <li>納品後の軽微な修正（バグ対応）は14日間無償対応します。新機能・仕様変更は有償となります。</li>
+    <li><strong>納品後14日を超える保守・メンテナンス・障害対応・バージョンアップ対応はすべて別途費用となります。</strong>継続的な保守が必要な場合は、別途「保守・運用契約」を締結してください。</li>
+  </ul>
+
+  <div class="notice-box" style="border-color: #D93025; background: #FFF0EE;">
+    <strong>⚠️ 保守・メンテナンスについて：</strong>
+    本見積には保守・メンテナンス費用は含まれません。納品後14日間の無償バグ対応期間終了後は、
+    以下のとおり<strong>すべて別途費用</strong>となります。<br><br>
+    ・機能追加・仕様変更：別途見積（¥3,000/h）<br>
+    ・障害対応・緊急対応：別途見積（¥5,000/h〜）<br>
+    ・ライブラリ・フレームワークのバージョンアップ：別途見積<br>
+    ・月次定期保守契約：¥30,000〜/月（別途ご相談）
+  </div>
+
+  <div class="notice-box">
+    <strong>⚠️ 本見積の前提：</strong>
+    本開発物はプロトタイプです。本番運用・セキュリティ対策・ログイン認証・クラウド展開等は含まれません。
+    本格稼働に向けては、本プロトタイプ検証後に改めて別途仕様・見積をご提示します。
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <span>OneRise Core (ORC) 御見積書 — No. ORC-EST-001</span>
+    <span>有効期限：2026年4月22日</span>
+  </div>
+
+</div>
+</body>
+</html>

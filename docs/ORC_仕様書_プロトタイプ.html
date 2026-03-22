@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>仕様書 — OneRise Core プロトタイプ v1.2</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      background: #F5F5F5;
+      color: #1A1A1A;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .page {
+      width: 860px;
+      background: #FFFFFF;
+      margin: 32px auto;
+      padding: 52px 60px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    .doc-header {
+      border-bottom: 2px solid #1A1A1A;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .doc-header .left .doc-title { font-size: 24px; font-weight: 700; }
+    .doc-header .left .doc-subtitle { font-size: 12px; color: #666; margin-top: 4px; }
+    .doc-header .right { text-align: right; font-size: 11.5px; color: #555; line-height: 1.9; }
+    .badge-proto {
+      display: inline-block;
+      background: #E8F0FE; color: #1A73E8;
+      border: 1px solid #AECBFA;
+      border-radius: 100px;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 10px; letter-spacing: .04em;
+    }
+
+    h2 {
+      font-size: 11px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: #666;
+      border-bottom: 1px solid #E0E0E0;
+      padding-bottom: 5px; margin-bottom: 12px; margin-top: 28px;
+    }
+    h3 {
+      font-size: 13px; font-weight: 700; color: #222;
+      margin-bottom: 8px; margin-top: 16px;
+    }
+    p { font-size: 12.5px; color: #444; margin-bottom: 8px; }
+
+    .summary-strip {
+      background: #1A1A1A; color: #FFF;
+      border-radius: 5px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 36px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+    .summary-strip .item .label { font-size: 10px; color: #AAA; letter-spacing: .06em; text-transform: uppercase; }
+    .summary-strip .item .value { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .summary-strip .item .value.accent { color: #A8C7FA; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .box {
+      border: 1px solid #E0E0E0; border-radius: 4px;
+      padding: 14px 16px;
+    }
+    .box.in  { border-left: 3px solid #1A73E8; }
+    .box.out { border-left: 3px solid #D93025; }
+    .box h3 { font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }
+    .box.in  h3 { color: #1A73E8; }
+    .box.out h3 { color: #D93025; }
+    .box ul { padding-left: 14px; }
+    .box li { font-size: 12px; color: #444; line-height: 1.9; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+    thead tr { background: #F5F5F5; }
+    thead th {
+      padding: 7px 10px; text-align: left;
+      font-size: 10.5px; font-weight: 700; color: #666;
+      border-bottom: 2px solid #D0D0D0;
+    }
+    tbody tr { border-bottom: 1px solid #EEEEEE; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 7px 10px; color: #333; vertical-align: top; }
+    tbody td.mute { color: #888; font-size: 11px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #F0F0F0; padding: 1px 5px;
+      border-radius: 3px; font-size: 11px; color: #333;
+    }
+
+    .axis-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+    .axis-chip {
+      border-radius: 4px; padding: 10px 12px;
+      border: 1px solid; text-align: center;
+    }
+    .axis-chip .num  { font-size: 10px; font-weight: 700; letter-spacing: .05em; margin-bottom: 2px; }
+    .axis-chip .name { font-size: 13px; font-weight: 700; }
+    .axis-chip .sub  { font-size: 10.5px; margin-top: 2px; }
+    .ax1 { background: #EEF1FF; border-color: #B0BAFF; }
+    .ax1 .num, .ax1 .sub { color: #3949AB; }
+    .ax2 { background: #E8F5E9; border-color: #A5D6A7; }
+    .ax2 .num, .ax2 .sub { color: #2E7D32; }
+    .ax3 { background: #FFF3E0; border-color: #FFCC80; }
+    .ax3 .num, .ax3 .sub { color: #E65100; }
+    .ax4 { background: #FFF8E1; border-color: #FFE082; }
+    .ax4 .num, .ax4 .sub { color: #F57F17; }
+
+    .grade-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+    .grade-chip {
+      border-radius: 4px; padding: 8px 10px; text-align: center; border: 1px solid;
+    }
+    .grade-chip .g     { font-size: 18px; font-weight: 700; }
+    .grade-chip .range { font-size: 10px; margin-top: 2px; }
+    .grade-chip .desc  { font-size: 10.5px; margin-top: 2px; }
+    .ga { background:#E8F5E9; border-color:#A5D6A7; } .ga .g { color:#2E7D32; } .ga .range, .ga .desc { color:#388E3C; }
+    .gb { background:#EEF1FF; border-color:#B0BAFF; } .gb .g { color:#3949AB; } .gb .range, .gb .desc { color:#3949AB; }
+    .gc { background:#FFFDE7; border-color:#FFE082; } .gc .g { color:#F57F17; } .gc .range, .gc .desc { color:#F57F17; }
+    .gd { background:#FFEBEE; border-color:#EF9A9A; } .gd .g { color:#C62828; } .gd .range, .gd .desc { color:#C62828; }
+
+    .tech-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .tech-chip {
+      background: #F0F0F0; color: #333;
+      border-radius: 100px; font-size: 11.5px;
+      padding: 3px 10px; border: 1px solid #D8D8D8;
+    }
+
+    .notice {
+      border: 1px solid #FBBC04; background: #FFFDE7;
+      border-radius: 4px; padding: 10px 14px;
+      font-size: 12px; color: #555; margin: 12px 0;
+    }
+    .notice strong { color: #333; }
+    .notice.red { border-color: #D93025; background: #FFF0EE; }
+
+    .info {
+      border: 1px solid #AECBFA; background: #E8F0FE;
+      border-radius: 4px; padding: 10px 14px;
+      font-size: 12px; color: #444; margin: 12px 0;
+    }
+
+    .deliverables { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .deliverable-item {
+      background: #FAFAFA; border: 1px solid #E0E0E0;
+      border-radius: 4px; padding: 10px 14px;
+      font-size: 12px;
+    }
+    .deliverable-item .di-label { font-weight: 700; color: #222; margin-bottom: 2px; font-size: 12.5px; }
+    .deliverable-item .di-sub   { color: #666; font-size: 11.5px; }
+
+    .process-steps { display: flex; gap: 8px; margin: 10px 0; }
+    .process-step {
+      flex: 1; text-align: center;
+      border: 1px solid #E0E0E0; border-radius: 4px;
+      padding: 10px 8px; background: #FAFAFA;
+    }
+    .process-step .step-num   { font-size: 11px; font-weight: 700; color: #1A73E8; margin-bottom: 4px; }
+    .process-step .step-label { font-size: 11.5px; color: #333; font-weight: 500; }
+
+    /* セッション進捗グリッドのビジュアル説明 */
+    .phase-chips { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+    .phase-chip {
+      border-radius: 4px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+      border: 1px solid;
+    }
+    .ph1 { background: #EEF1FF; border-color: #B0BAFF; color: #3949AB; }
+    .ph2 { background: #E8F5E9; border-color: #A5D6A7; color: #2E7D32; }
+    .ph3 { background: #FFF3E0; border-color: #FFCC80; color: #E65100; }
+    .ph4 { background: #FFF8E1; border-color: #FFE082; color: #F57F17; }
+    .ph5 { background: #FEE2F8; border-color: #F9A8D4; color: #9D174D; }
+
+    .doc-footer {
+      margin-top: 32px; padding-top: 16px;
+      border-top: 1px solid #E0E0E0;
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: #999;
+    }
+
+    @media print {
+      body { background: white; }
+      .page { box-shadow: none; margin: 0; padding: 48px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ─── Header ─── -->
+  <div class="doc-header">
+    <div class="left">
+      <div class="doc-title">システム仕様書</div>
+      <div class="doc-subtitle">OneRise Core（ORC）— アスリートセカンドキャリア支援プラットフォーム</div>
+    </div>
+    <div class="right">
+      <span class="badge-proto">PROTOTYPE</span>
+    </div>
+  </div>
+
+  <!-- ─── Summary ─── -->
+  <div class="summary-strip">
+    <div class="item"><div class="label">プロジェクト</div><div class="value accent">OneRise Core (ORC)</div></div>
+    <div class="item"><div class="label">開発種別</div><div class="value">プロトタイプ</div></div>
+    <div class="item"><div class="label">見積金額</div><div class="value accent">¥500,000〜</div></div>
+    <div class="item"><div class="label">想定工数</div><div class="value">167時間</div></div>
+    <div class="item"><div class="label">技術スタック</div><div class="value" style="font-size:12px">React / FastAPI / SQLite</div></div>
+  </div>
+
+
+  <!-- ─── 1. 目的と前提 ─── -->
+  <h2>1. 目的と前提条件</h2>
+  <p>現役アスリートのセカンドキャリア移行を支援するコンサルティング業務の管理システムを構築します。Googleフォームのアンケートを自動集計・4軸分析し、コンサルタントが15回セッションを通じてアスリートを支援するための情報基盤を提供します。</p>
+
+  <div class="notice">
+    <strong>⚠️ プロトタイプ前提：</strong>
+    本仕様は動作確認・業務検証を目的としたプロトタイプです。ログイン認証・本番サーバー・セキュリティ対策は含まれません。
+    本格稼働（複数ユーザー対応・クラウド公開・データ保護）には別途仕様の提示と追加費用が必要です。
+  </div>
+
+
+  <!-- ─── 2. スコープ ─── -->
+  <h2>2. 開発スコープ（¥500,000内）</h2>
+  <div class="two-col">
+    <div class="box in">
+      <h3>✅ 本仕様の対象</h3>
+      <ul>
+        <li>アスリート登録・編集・削除・一覧</li>
+        <li>15回セッション進捗トラッキング（完了ボタン・グレーアウト）</li>
+        <li>Googleフォーム自動取得・解析（1分間隔）</li>
+        <li>4軸診断（過去・現在・未来・金融）</li>
+        <li>総合得点（78点満点）とA〜Dグレード評価</li>
+        <li>個人別ダッシュボード（レーダーチャート・スケジュール）</li>
+        <li>フェーズ間アンケート比較（前回フェーズ対比）</li>
+        <li>問題提起リスト（低スコア項目のハイライト）</li>
+        <li>要支援アスリートアラート表示</li>
+        <li>担当者1名がリンクを知っていれば使用できる簡易公開環境</li>
+      </ul>
+    </div>
+    <div class="box out">
+      <h3>❌ スコープ外（追加費用＋別途仕様）</h3>
+      <ul>
+        <li>ログイン認証・権限管理</li>
+        <li>本番環境・クラウドデプロイ</li>
+        <li>独自ドメイン・SSL</li>
+        <li>メール・通知機能</li>
+        <li>PDF出力・データエクスポート</li>
+        <li>スマートフォン対応（レスポンシブ）</li>
+        <li>マッチングロジック高度化</li>
+        <li>バックアップ自動化</li>
+        <li>セキュリティ診断</li>
+        <li>複数ユーザー・権限管理</li>
+        <li>左記スコープ外のメニュー・機能追加</li>
+        <li>運用保守（納品後14日超）</li>
+      </ul>
+    </div>
+  </div>
+
+
+  <!-- ─── 3. システム構成 ─── -->
+  <h2>3. システム構成</h2>
+  <div class="tech-chips">
+    <span class="tech-chip">React 18 + TypeScript</span>
+    <span class="tech-chip">Vite 5</span>
+    <span class="tech-chip">Tailwind CSS v3</span>
+    <span class="tech-chip">FastAPI（Python）</span>
+    <span class="tech-chip">SQLAlchemy 2.0 async</span>
+    <span class="tech-chip">SQLite（開発用DB）</span>
+    <span class="tech-chip">Google Sheets API（CSV取得）</span>
+    <span class="tech-chip">Uvicorn</span>
+  </div>
+  <div class="info">
+    フロント ↔ バックエンドAPI ↔ SQLite DB ＋ Googleスプレッドシート（CSV公開URL）<br>
+    <strong>アクセス方式：</strong>URLを知っている担当者1名のみが使用できる簡易公開環境として運用します。ログイン認証は含まれないため、URLの管理は利用者の責任で行ってください。
+  </div>
+
+
+  <!-- ─── 4. 4軸診断 ─── -->
+  <h2>4. 4軸診断（コア機能）</h2>
+  <p>Googleフォームの回答を1分間隔で自動取得し、以下4軸でアスリートのセカンドキャリア準備状況を診断します。各質問は1〜6点のスケールで回答され、軸ごとの合計点数で評価します。</p>
+
+  <div class="axis-row">
+    <div class="axis-chip ax1">
+      <div class="num">AXIS 1</div>
+      <div class="name">過去</div>
+      <div class="sub">経験・蓄積<br>設問3問 / max 18点</div>
+    </div>
+    <div class="axis-chip ax2">
+      <div class="num">AXIS 2</div>
+      <div class="name">現在</div>
+      <div class="sub">準備・行動<br>設問3問 / max 18点</div>
+    </div>
+    <div class="axis-chip ax3">
+      <div class="num">AXIS 3</div>
+      <div class="name">未来</div>
+      <div class="sub">計画・展望<br>設問3問 / max 18点</div>
+    </div>
+    <div class="axis-chip ax4">
+      <div class="num">AXIS 4</div>
+      <div class="name">金融</div>
+      <div class="sub">資産・知識<br>設問4問 / max 24点</div>
+    </div>
+  </div>
+
+  <p style="margin-top:8px">
+    <strong>総合得点：</strong>全13問の合計点数（max 78点）。不安系設問（キャリア不安・経済的不安）はスコアを反転（7−回答値）して加算します。
+    2軸以上でC/D判定の選手を「要支援アスリート」として全体ダッシュボードに表示します。
+  </p>
+
+  <h3>個人別グレード評価（各軸の平均スコア 1〜6 を元に判定）</h3>
+  <div class="grade-row">
+    <div class="grade-chip ga"><div class="g">A</div><div class="range">平均 4.5以上</div><div class="desc">準備万全</div></div>
+    <div class="grade-chip gb"><div class="g">B</div><div class="range">平均 3.5〜4.4</div><div class="desc">概ね良好</div></div>
+    <div class="grade-chip gc"><div class="g">C</div><div class="range">平均 2.5〜3.4</div><div class="desc">要強化</div></div>
+    <div class="grade-chip gd"><div class="g">D</div><div class="range">平均 2.4以下</div><div class="desc">早急支援</div></div>
+  </div>
+
+  <h3>総合得点グレード（78点満点の合計点数で判定）</h3>
+  <div class="grade-row">
+    <div class="grade-chip ga"><div class="g">A</div><div class="range">63点以上</div><div class="desc">全体的に高水準</div></div>
+    <div class="grade-chip gb"><div class="g">B</div><div class="range">47〜62点</div><div class="desc">おおむね良好</div></div>
+    <div class="grade-chip gc"><div class="g">C</div><div class="range">31〜46点</div><div class="desc">複数軸で強化必要</div></div>
+    <div class="grade-chip gd"><div class="g">D</div><div class="range">30点以下</div><div class="desc">包括的サポート必要</div></div>
+  </div>
+
+
+  <!-- ─── 5. フォーム設問 ─── -->
+  <h2>5. Googleフォーム設問一覧（全13問）</h2>
+  <p>以下の設問タイトルがGoogleフォームに存在することが必要です。バックエンドが設問テキストを部分一致で照合します。</p>
+
+  <table>
+    <thead>
+      <tr><th>設問テキスト（部分一致で照合）</th><th>軸</th><th>キー名</th><th>スコア方向</th></tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="4" style="background:#F9F9F9; font-weight:700; font-size:11px; color:#666; padding:5px 10px;">基本情報（スコア対象外）</td></tr>
+      <tr><td>氏名</td><td class="mute">基本情報</td><td><code>name</code></td><td class="mute">—</td></tr>
+      <tr><td>年齢</td><td class="mute">基本情報</td><td><code>age</code></td><td class="mute">—</td></tr>
+      <tr><td>性別</td><td class="mute">基本情報</td><td><code>gender</code></td><td class="mute">—</td></tr>
+      <tr><td>スポーツ種目</td><td class="mute">基本情報</td><td><code>sport</code></td><td class="mute">—</td></tr>
+      <tr><td>競技歴（年数）</td><td class="mute">基本情報</td><td><code>career_years</code></td><td class="mute">—</td></tr>
+      <tr><td colspan="4" style="background:#F9F9F9; font-weight:700; font-size:11px; color:#3949AB; padding:5px 10px;">過去軸（3問 × max 6点 = 18点）</td></tr>
+      <tr><td>これまで…セカンドキャリアについてどれくらい考えてきましたか</td><td class="mute" style="color:#3949AB">過去</td><td><code>career_consideration</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>これまで…サポートを受けられる機会はどれくらいありましたか</td><td class="mute" style="color:#3949AB">過去</td><td><code>support_opportunity</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>セカンドキャリアで活かせる強み・スキルは明確化していますか</td><td class="mute" style="color:#3949AB">過去</td><td><code>skill_clarity</code></td><td class="mute">高↑良</td></tr>
+      <tr><td colspan="4" style="background:#F9F9F9; font-weight:700; font-size:11px; color:#2E7D32; padding:5px 10px;">現在軸（3問 × max 6点 = 18点）</td></tr>
+      <tr><td>これからのキャリアをサポートしてくれる体制が周囲にありますか</td><td class="mute" style="color:#2E7D32">現在</td><td><code>support_system</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>セカンドキャリアとして実現したいビジョン・目標は明確化していますか</td><td class="mute" style="color:#2E7D32">現在</td><td><code>vision_clarity</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>…ビジョン・目標の実現に向けて具体的に行動できていますか</td><td class="mute" style="color:#2E7D32">現在</td><td><code>action_level</code></td><td class="mute">高↑良</td></tr>
+      <tr><td colspan="4" style="background:#F9F9F9; font-weight:700; font-size:11px; color:#E65100; padding:5px 10px;">未来軸（3問 × max 6点 = 18点）※不安設問は反転加算</td></tr>
+      <tr><td>セカンドキャリアにおいても…スポーツに関わっていたいと思いますか</td><td class="mute" style="color:#E65100">未来</td><td><code>sport_involvement</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>足りないと思うスキルや知識は明確化していますか</td><td class="mute" style="color:#E65100">未来</td><td><code>missing_skill_clarity</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>将来のキャリアに対する不安をどれくらい感じますか</td><td class="mute" style="color:#E65100">未来</td><td><code>career_anxiety</code></td><td class="mute">高↑要支援<br><span style="font-size:10px">（7−値で反転加算）</span></td></tr>
+      <tr><td colspan="4" style="background:#F9F9F9; font-weight:700; font-size:11px; color:#F57F17; padding:5px 10px;">金融軸（4問 × max 6点 = 24点）※不安設問は反転加算</td></tr>
+      <tr><td>引退後の資産形成に関する知識を持っていますか</td><td class="mute" style="color:#F57F17">金融</td><td><code>asset_knowledge</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>引退後の生活に向けた資産形成の準備はできていますか</td><td class="mute" style="color:#F57F17">金融</td><td><code>asset_preparation</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>将来的な資産形成に関する目標と計画は明確化していますか</td><td class="mute" style="color:#F57F17">金融</td><td><code>asset_plan</code></td><td class="mute">高↑良</td></tr>
+      <tr><td>引退後の経済的安定に不安は感じますか</td><td class="mute" style="color:#F57F17">金融</td><td><code>economic_anxiety</code></td><td class="mute">高↑要支援<br><span style="font-size:10px">（7−値で反転加算）</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="notice">
+    <strong>⚠️ 注意：</strong>Googleフォームの設問タイトルを変更するとデータが取得できなくなります。変更する場合は必ず事前にご連絡ください。設問の追加・削除も同様に開発者への確認が必要です。
+  </div>
+
+
+  <!-- ─── 6. 個人ダッシュボード ─── -->
+  <h2>6. 個人別ダッシュボード機能</h2>
+  <p>アスリート名で検索すると、Googleフォームの回答データを自動取得・分析した個人ダッシュボードを表示します。</p>
+
+  <table>
+    <thead><tr><th>画面要素</th><th>内容・仕様</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>プロフィールヘッダー</strong></td>
+        <td>氏名・競技種目・年齢・競技歴・ORC登録状態・総合得点（78点満点）・グレード（A/B/C/D）を表示</td>
+      </tr>
+      <tr>
+        <td><strong>4軸診断結果</strong></td>
+        <td>過去・現在・未来・金融の4軸をカード表示。各軸のスコア・グレード・評価テキストを表示</td>
+      </tr>
+      <tr>
+        <td><strong>セッション進捗グリッド</strong></td>
+        <td>15セッションを5フェーズ（各3回）に分割してグリッド表示。<br>
+          ・未完了セッション：グレー表示（opacity 0.45）<br>
+          ・完了セッション：フェーズカラーで点灯<br>
+          ・クリックで詳細モーダルを表示</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>フェーズ開始セッションの詳細モーダル（S1・S4・S7・S10・S13）</h3>
+  <p>フェーズ開始セッション（1・4・7・10・13）をクリックすると、分析結果に基づく大型レポートモーダルを表示します。</p>
+
+  <table>
+    <thead><tr><th>セクション</th><th>内容</th><th>注意事項</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>01 スケジュール</strong></td>
+        <td>5フェーズ × 12ヶ月のガントチャート。初回面談時に開始月を設定し、その月からのスケジュールを自動生成して表示</td>
+        <td>開始月は初回面談時に設定。フェーズ期間の個別変更はスコープ外</td>
+      </tr>
+      <tr>
+        <td><strong>02 現状分析</strong></td>
+        <td>6軸レーダーチャート（蜘蛛の巣型）を表示。軸：過去・現在・将来計画・安心感・金融力・経済安定。前回フェーズのアンケートが存在する場合は比較ラインを重ね表示</td>
+        <td>比較は直前フェーズ（1つ前）のみ対応。過去全フェーズの履歴比較はスコープ外</td>
+      </tr>
+      <tr>
+        <td><strong>03 問題提起</strong></td>
+        <td>13問の回答スコアを2列グリッドで表示。スコア2以下の設問は赤色でハイライト表示</td>
+        <td>問題提起はスコアの低い項目を自動検出。コンサルタントが優先議題の確認に使用</td>
+      </tr>
+      <tr>
+        <td><strong>セッション完了ボタン</strong></td>
+        <td>「セッション完了」を押すとDBに記録され、グリッドが即時グレー→カラーに変化（楽観的更新）</td>
+        <td>完了の取り消しはAPIから直接操作が必要。画面上のUndoは非対応</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>通常セッションの詳細モーダル（S2〜S15、フェーズ開始以外）</h3>
+  <p>フェーズ開始以外のセッション（2・3・5・6・8・9・11・12・14・15）をクリックすると、セッション名・主テーマ・ニューロロジカルレベル・主なワーク3項目を表示します。</p>
+
+  <div class="notice">
+    <strong>⚠️ フェーズ間比較の前提：</strong>
+    比較機能は同一アスリートが複数回Googleフォームに回答していることが必要です。Ph1終了後・Ph2開始前に再度アンケートを回収してください。同じ氏名で複数の回答が存在する場合、最新回答を「現在」、その直前の回答を「前回フェーズ」として比較表示します。
+  </div>
+
+
+  <!-- ─── 7. 15セッションプログラム ─── -->
+  <h2>7. 15回コンサルティングセッション構成</h2>
+  <p>OneRise キャリア変革プログラムを5フェーズ × 3セッションに分割。各セッションはニューロロジカルレベルの段階と対応しています。</p>
+
+  <table>
+    <thead><tr><th>フェーズ</th><th>セッション</th><th>セッション名</th><th>ニューロロジカルレベル</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3" style="color:#3949AB; font-weight:700">Ph1<br>キャリアの土台作り</td><td>S1</td><td>初回ヒアリング・現状把握</td><td class="mute">環境</td></tr>
+      <tr><td>S2</td><td>自己分析ワーク</td><td class="mute">環境</td></tr>
+      <tr><td>S3</td><td>方向性の明確化</td><td class="mute">環境</td></tr>
+      <tr><td rowspan="3" style="color:#2E7D32; font-weight:700">Ph2<br>課題解決と行動計画</td><td>S4</td><td>課題の深掘りと整理</td><td class="mute">環境・行動</td></tr>
+      <tr><td>S5</td><td>リソースの発見と活用</td><td class="mute">環境・行動</td></tr>
+      <tr><td>S6</td><td>行動計画の策定</td><td class="mute">環境・行動</td></tr>
+      <tr><td rowspan="3" style="color:#E65100; font-weight:700">Ph3<br>自己の能力を定義する</td><td>S7</td><td>強みの言語化</td><td class="mute">能力</td></tr>
+      <tr><td>S8</td><td>スキルギャップの特定</td><td class="mute">能力</td></tr>
+      <tr><td>S9</td><td>能力開発プランの作成</td><td class="mute">能力</td></tr>
+      <tr><td rowspan="3" style="color:#F57F17; font-weight:700">Ph4<br>キャリアの軸を確立する</td><td>S10</td><td>価値観の明確化</td><td class="mute">価値観・信念</td></tr>
+      <tr><td>S11</td><td>キャリアビジョンの再構築</td><td class="mute">価値観・信念</td></tr>
+      <tr><td>S12</td><td>信念体系の整理</td><td class="mute">価値観・信念</td></tr>
+      <tr><td rowspan="3" style="color:#9D174D; font-weight:700">Ph5<br>新しい自分としての実践</td><td>S13</td><td>新しいアイデンティティの確立</td><td class="mute">自己認識</td></tr>
+      <tr><td>S14</td><td>実践と検証</td><td class="mute">自己認識</td></tr>
+      <tr><td>S15</td><td>振り返りと次のステップ</td><td class="mute">自己認識</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info">
+    <strong>ℹ️ セッションスコア記録：</strong>
+    各セッションにスコア（0〜100点）を記録する機能がAPIで対応していますが、現バージョンでは画面からのスコア入力UIは未実装です。Swagger UI（<code>localhost:8000/docs</code>）から直接記録できます。
+  </div>
+
+
+  <!-- ─── 8. 主要API ─── -->
+  <h2>8. 主要APIエンドポイント</h2>
+  <p>全エンドポイントは <code>localhost:8000/docs</code>（Swagger UI）で確認・テスト可能です。</p>
+
+  <table>
+    <thead><tr><th>メソッド</th><th>パス</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET</code></td><td><code>/api/v1/athletes/</code></td><td>アスリート一覧（氏名・種目・ステータスでフィルタ可）</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/v1/athletes/</code></td><td>アスリート新規登録</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/v1/athletes/{id}</code></td><td>アスリート情報更新</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/v1/consultations/athlete/{id}/progress</code></td><td>15回セッション進捗サマリ（スコア含む）</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/v1/consultations/</code></td><td>セッション完了記録（セッション番号・スコア）</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/v1/consultations/{id}</code></td><td>セッションスコア更新</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/v1/survey/analytics</code></td><td>4軸集計データ（全体ダッシュボード用）</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/v1/survey/responses</code></td><td>全アンケート回答一覧</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/v1/survey/athlete/{name}</code></td><td>個人別アンケート診断結果（全回答・タイムスタンプ降順の配列）</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/v1/matching/run</code></td><td>マッチング実行（スポンサー候補の自動提案）</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/v1/matching/{id}/status</code></td><td>マッチングステータス更新</td></tr>
+    </tbody>
+  </table>
+
+  <div class="notice">
+    <strong>⚠️ /survey/athlete/{name} の仕様：</strong>
+    同一氏名で複数回答がある場合、全件をタイムスタンプ降順（新しい順）の配列で返します。フロントエンドは配列の先頭を「現在」、2番目を「前回フェーズ」として使用します。
+  </div>
+
+
+  <!-- ─── 9. 既知の制限事項 ─── -->
+  <h2>9. プロトタイプの既知制限事項・注意事項</h2>
+
+  <table>
+    <thead><tr><th>項目</th><th>現状の制限</th><th>対応方針</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>同名アスリート</strong></td>
+        <td>同姓同名のアスリートが存在する場合、最初にヒットした1件が表示される</td>
+        <td>本番では氏名＋メールアドレス等での複合検索が必要（スコープ外）</td>
+      </tr>
+      <tr>
+        <td><strong>セッション完了の取り消し</strong></td>
+        <td>画面上でのUndoは非対応。一度完了にしたセッションの取り消しはDB操作が必要</td>
+        <td>管理機能として追加する場合は別途費用</td>
+      </tr>
+      <tr>
+        <td><strong>セッションスコア入力UI</strong></td>
+        <td>APIは対応済みだが、画面からの入力フォームが未実装</td>
+        <td>Swagger UIから直接入力可能。フォーム実装は追加対応</td>
+      </tr>
+      <tr>
+        <td><strong>マッチングロジック</strong></td>
+        <td>価値観スコアが仮値（50点固定）でのマッチング。高度なマッチングは未実装</td>
+        <td>ロジック改善は別途仕様・費用が必要</td>
+      </tr>
+      <tr>
+        <td><strong>認証・アクセス制限</strong></td>
+        <td>ログイン機能なし。URLを知っていれば誰でもアクセス可能</td>
+        <td>ローカル環境での使用を想定。公開環境への展開は要認証実装</td>
+      </tr>
+      <tr>
+        <td><strong>ガントチャートの個別設定</strong></td>
+        <td>スケジュールは全アスリート共通の標準テンプレートを表示</td>
+        <td>個別カスタマイズ対応は追加機能として別途</td>
+      </tr>
+      <tr>
+        <td><strong>フェーズ比較の上限</strong></td>
+        <td>直前フェーズとの1対1比較のみ対応。全フェーズの推移グラフは非対応</td>
+        <td>履歴グラフ機能は別途スコープ</td>
+      </tr>
+    </tbody>
+  </table>
+
+
+
+  <!-- ─── 11. 発注者の準備事項 ─── -->
+  <h2>11. 発注者が準備するもの</h2>
+  <table>
+    <thead><tr><th>準備物</th><th>内容・理由</th></tr></thead>
+    <tbody>
+      <tr><td>Googleフォーム（作成済み）</td><td>本仕様書5章の設問タイトルに沿って作成。設問順序は問いませんが設問テキストの変更は不可</td></tr>
+      <tr><td>Googleスプレッドシート公開URL</td><td>フォーム回答の自動保存先。「リンクを知っている人が閲覧可能」に設定必須</td></tr>
+      <tr><td>スプレッドシートID・GID</td><td>URLから取得。開発者に提供してください</td></tr>
+      <tr><td>動作環境</td><td>サーバー起動用PC（Python 3.9以上・Node.js 18以上）またはクラウド環境。担当者はブラウザのみで使用可能</td></tr>
+      <tr><td>フェーズ終了後の再アンケート実施</td><td>フェーズ間比較機能を使用する場合、各フェーズ終了後に同一アスリートに同じフォームへ再回答してもらう必要あり</td></tr>
+    </tbody>
+  </table>
+  <div class="info">
+    <strong>ℹ️ 発注者の作業負担：</strong>
+    上記準備物の提供のみです。サーバー管理・インフラ対応・フォーム運用は本スコープに含まれません。
+  </div>
+
+
+  <!-- ─── 12. 追加費用の進め方 ─── -->
+  <h2>12. スコープ外・追加機能の対応フロー</h2>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-num">STEP 1</div>
+      <div class="step-label">追加要件の<br>ご連絡</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">STEP 2</div>
+      <div class="step-label">別途仕様書<br>の提示</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">STEP 3</div>
+      <div class="step-label">追加見積の<br>提出・合意</div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">STEP 4</div>
+      <div class="step-label">追加作業<br>開始</div>
+    </div>
+  </div>
+  <div class="notice">
+    <strong>⚠️ 重要：</strong>
+    仕様の合意なく追加作業は開始しません。追加内容はSTEP 1〜4のフローに沿って別途対応します。
+  </div>
+
+
+  <!-- ─── 13. 保守・メンテナンス ─── -->
+  <h2>13. 保守・メンテナンス費用（別途）</h2>
+  <div class="notice red">
+    <strong>⚠️ 本仕様書の開発費用（¥500,000）に保守・メンテナンス費用は含まれません。</strong><br>
+    納品後14日間の無償バグ対応期間終了後は、すべて別途費用となります。
+  </div>
+  <table>
+    <thead><tr><th>対応種別</th><th>費用目安</th><th>備考</th></tr></thead>
+    <tbody>
+      <tr><td>機能追加・仕様変更</td><td>¥3,000 / 時間</td><td>別途見積もり・仕様書の提示が必要</td></tr>
+      <tr><td>障害対応・緊急対応</td><td>¥5,000〜 / 時間</td><td>発生都度、別途見積もりにて対応</td></tr>
+      <tr><td>ライブラリ・バージョンアップ対応</td><td>別途見積</td><td>内容により変動</td></tr>
+      <tr><td>月次定期保守契約</td><td>¥30,000〜 / 月</td><td>月4時間目安の軽微対応を含む。内容は別途ご相談</td></tr>
+      <tr><td>本番環境構築・クラウドデプロイ</td><td>¥45,000〜</td><td>別途仕様・見積もりにて対応</td></tr>
+    </tbody>
+  </table>
+  <div class="info">
+    継続的な保守が必要な場合は、納品時に<strong>「保守・運用契約」</strong>を別途締結してください。
+  </div>
+
+
+  <!-- ─── 14. 検収基準 ─── -->
+  <h2>14. 検収基準</h2>
+  <table>
+    <thead><tr><th>確認項目</th><th>確認方法</th></tr></thead>
+    <tbody>
+      <tr><td>アスリートの登録・編集・削除が動作する</td><td>画面操作またはSwagger UIで確認</td></tr>
+      <tr><td>Googleフォーム回答が自動取得・4軸分析される</td><td>フォーム回答後1分以内に画面反映</td></tr>
+      <tr><td>総合得点が78点満点で表示され、A〜Dグレードが付く</td><td>個人ダッシュボードで確認</td></tr>
+      <tr><td>15回セッションの進捗が完了ボタンで記録・カラー表示される</td><td>セッション1クリック→完了ボタン押下→グリッドに色がつくことを確認</td></tr>
+      <tr><td>フェーズ開始セッション（1・4・7・10・13）でレポートモーダルが表示される</td><td>各セッションをクリックして3セクション表示を確認</td></tr>
+    </tbody>
+  </table>
+
+
+  <!-- ─── Footer ─── -->
+  <div class="doc-footer">
+    <span>OneRise Core (ORC) システム仕様書</span>
+    <span>プロトタイプ版</span>
+  </div>
+
+</div>
+</body>
+</html>
